@@ -3,7 +3,6 @@ import { z } from "zod";
 
 const artworks = new Hono();
 
-// Syarat data karya yang dikirim
 const syaratKarya = z.object({
   title: z.string().min(1, "Judul wajib diisi"),
   medium: z.string().min(1, "Medium wajib diisi"),
@@ -11,11 +10,9 @@ const syaratKarya = z.object({
   description: z.string().min(1, "Deskripsi wajib diisi"),
 });
 
-// Penyimpanan sementara selama server nyala
 export const daftarKarya = [];
 let nomorIdBerikutnya = 1;
 
-// Ambil semua karya
 artworks.get("/", (c) => {
   return c.json({
     sukses: true,
@@ -24,13 +21,11 @@ artworks.get("/", (c) => {
   });
 });
 
-// Tambah karya baru
 artworks.post("/", async (c) => {
   try {
     const dataKiriman = await c.req.json();
     const hasilCek = syaratKarya.safeParse(dataKiriman);
 
-    // Kalau ada isian yang kosong atau salah
     if (!hasilCek.success) {
       return c.json(
         {
@@ -42,7 +37,6 @@ artworks.post("/", async (c) => {
       );
     }
 
-    // Buat data karya baru + kasih ID urut
     const karyaBaru = {
       id: nomorIdBerikutnya,
       title: hasilCek.data.title,
@@ -62,7 +56,7 @@ artworks.post("/", async (c) => {
       },
       201
     );
-  } catch (err) {
+  } catch {
     return c.json(
       {
         sukses: false,
@@ -71,6 +65,29 @@ artworks.post("/", async (c) => {
       400
     );
   }
+});
+
+artworks.delete("/:id", (c) => {
+  const idDicari = Number(c.req.param("id"));
+  const idx = daftarKarya.findIndex((art) => Number(art.id) === idDicari);
+
+  if (idx === -1) {
+    return c.json(
+      {
+        sukses: false,
+        pesan: "Karya tidak ditemukan",
+      },
+      404
+    );
+  }
+
+  const [terhapus] = daftarKarya.splice(idx, 1);
+
+  return c.json({
+    sukses: true,
+    pesan: "Karya berhasil dihapus",
+    data: terhapus,
+  });
 });
 
 export default artworks;
