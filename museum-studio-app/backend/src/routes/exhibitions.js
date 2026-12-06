@@ -2,6 +2,7 @@ import { Hono } from "hono";
 import { z } from "zod";
 import { zValidator } from "@hono/zod-validator";
 import { daftarKarya } from "./artworks.js";
+import { buatHandlerTambahItemPameran } from "../exhibitionItems.js";
 
 const exhibitionsRoute = new Hono();
 
@@ -83,6 +84,12 @@ exhibitionsRoute.post(
       201
     );
   }
+);
+
+// Tambah satu karya baru ke ruang pameran yang sudah ada
+exhibitionsRoute.post(
+  "/:id/items",
+  buatHandlerTambahItemPameran(daftarPameran, daftarKarya)
 );
 
 // Ambil detail satu ruang pameran berdasarkan ID
